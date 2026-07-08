@@ -16,7 +16,7 @@ services:
     ports:
       - "3306:3306"
 
-  # Apache & PHP 8.4 Web Service
+  # Apache & PHP 8.2 Web Service
   web:
     build: .
     container_name: opensid_web
