@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # MariaDB Database Service
+  db:
+    image: mariadb:10.11
+    container_name: opensid_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: opensid_root_pass
+      MYSQL_DATABASE: opensid_db
+      MYSQL_USER: opensid_user
+      MYSQL_PASSWORD: opensid_password
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+  # Apache & PHP 8.4 Web Service
+  web:
+    build: .
+    container_name: opensid_web
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+    environment:
+      - DB_HOST=db
+      - DB_USER=opensid_user
+      - DB_PASS=opensid_password
+      - DB_NAME=opensid_db
+      - CI_ENV=development
+
+volumes:
+  db_data:
