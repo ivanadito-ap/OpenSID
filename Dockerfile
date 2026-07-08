@@ -32,7 +32,7 @@ RUN docker-php-ext-install -j$(nproc) \
 RUN rm -f /usr/local/etc/php/conf.d/docker-php-ext-sqlite3.ini \
     && rm -f /usr/local/etc/php/conf.d/docker-php-ext-pdo_sqlite.ini || true
 
-# 4. Download and Install ionCube Loader for PHP 8.4
+# 4. Download and Install ionCube Loader for PHP 8.2
 RUN cd /tmp \
     && wget -q https://downloads.ioncube.com/loader_downloads/ioncube_loaders_lin_x86-64.tar.gz \
     && tar -xzf ioncube_loaders_lin_x86-64.tar.gz \
@@ -40,14 +40,18 @@ RUN cd /tmp \
     && cp ioncube/ioncube_loader_lin_8.4.so $(php-config --extension-dir)/ \
     && rm -rf /tmp/ioncube*
 
-# Enable ionCube in PHP CLI and Apache
+# 5. Enable ionCube in PHP CLI and Apache
 RUN echo "zend_extension=$(php-config --extension-dir)/ioncube_loader_lin_8.4.so" > /usr/local/etc/php/conf.d/00-ioncube.ini
 
-# Allow Apache to read OpenSID's .htaccess file
+# 6. Allow Apache to read OpenSID's .htaccess file
 RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/AllowOverride All/' /etc/apache2/apache2.conf
 
-# 5. Enable Apache mod_rewrite (required for OpenSID routing)
+# 7. Enable Apache mod_rewrite (required for OpenSID routing)
 RUN a2enmod rewrite
 
-# 6. Set appropriate permissions for Apache
-RUN chown -R www-data:www-data /var/www/html
+# 8. Setup Entrypoint to fix permissions on mounted volumes
+COPY entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/entrypoint.sh
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["apache2-foreground"]
